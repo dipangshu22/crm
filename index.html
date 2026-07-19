@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Packs — One system for every ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12181D;
+    --ink-soft:#1B252C;
+    --ink-border:#2C3B44;
+    --paper:#E9EFE9;
+    --paper-deep:#DCE6DD;
+    --paper-line:#B9CBBD;
+    --forest:#1F6F54;
+    --forest-deep:#123D2F;
+    --brass:#C08A34;
+    --brass-light:#E0AE5E;
+    --rust:#B5482A;
+    --on-ink:#EDF3EE;
+    --on-ink-mute:#9FB0A8;
+    --on-paper:#17211C;
+    --on-paper-mute:#4C5C51;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--on-paper);
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    line-height:1.55;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  section{padding:96px 0;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px;height:1px;background:currentColor;display:inline-block;
+  }
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(18,24,29,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--ink-border);
+  }
+  .nav{
+    max-width:1120px;margin:0 auto;padding:0 28px;
+    height:68px;display:flex;align-items:center;justify-content:space-between;
+    color:var(--on-ink);
+  }
+  .logo{
+    font-family:'Fraunces',serif;font-weight:700;font-size:22px;
+    color:var(--on-ink);text-decoration:none;letter-spacing:-0.01em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .logo .dot{width:8px;height:8px;border-radius:50%;background:var(--brass);display:inline-block;}
+  .navlinks{display:flex;gap:32px;list-style:none;margin:0;padding:0;}
+  .navlinks a{
+    font-size:14.5px;text-decoration:none;color:var(--on-ink-mute);
+    transition:color .2s ease;
+  }
+  .navlinks a:hover{color:var(--on-ink);}
+  .navcta{
+    font-size:14px;font-weight:600;background:var(--brass);color:#1B1204;
+    padding:9px 18px;border-radius:var(--radius);text-decoration:none;
+    transition:background .2s ease;
+  }
+  .navcta:hover{background:var(--brass-light);}
+  .navtoggle{display:none;background:none;border:0;color:var(--on-ink);font-size:22px;cursor:pointer;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:15px;font-weight:600;text-decoration:none;
+    padding:13px 24px;border-radius:var(--radius);
+    border:1px solid transparent;cursor:pointer;
+  }
+  .btn-brass{background:var(--brass);color:#1B1204;}
+  .btn-brass:hover{background:var(--brass-light);}
+  .btn-ghost-ink{color:var(--on-ink);border-color:var(--ink-border);}
+  .btn-ghost-ink:hover{border-color:var(--on-ink-mute);}
+  .btn-ghost-paper{color:var(--on-paper);border-color:var(--paper-line);}
+  .btn-ghost-paper:hover{border-color:var(--forest);}
+  .btn-forest{background:var(--forest);color:var(--on-ink);}
+  .btn-forest:hover{background:#25835f;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--ink);color:var(--on-ink);
+    padding:88px 0 64px;
+    position:relative;overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;
+  }
+  .hero .eyebrow{color:var(--brass-light);}
+  .hero h1{
+    font-size:clamp(38px,5vw,60px);
+    line-height:1.04;
+    margin:22px 0 24px;
+  }
+  .hero h1 em{font-style:italic;color:var(--brass-light);}
+  .hero p.lead{
+    font-size:18px;color:var(--on-ink-mute);max-width:46ch;margin-bottom:34px;
+  }
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px;}
+  .founding-pill{
+    display:flex;gap:14px;align-items:flex-start;
+    border:1px solid var(--ink-border);
+    background:var(--ink-soft);
+    padding:16px 18px;border-radius:var(--radius);
+    max-width:480px;
+  }
+  .founding-pill .stamp{
+    flex:none;width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--brass);color:var(--brass-light);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+  }
+  .founding-pill .txt{font-size:13.5px;color:var(--on-ink-mute);}
+  .founding-pill .txt b{color:var(--on-ink);font-weight:600;}
+
+  /* ledger merge visual */
+  .ledger-art{position:relative;height:420px;}
+  .sheet{
+    position:absolute;width:150px;height:96px;
+    background:var(--paper);border:1px solid var(--paper-line);
+    border-radius:2px;padding:10px 12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.35);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--on-paper-mute);
+    opacity:0;transform:translateY(0);
+    animation:settle .9s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .sheet .lbl{
+    display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--forest);font-weight:600;margin-bottom:8px;
+  }
+  .sheet .rule{height:1px;background:var(--paper-line);margin:6px 0;}
+  .sheet.s1{top:2%;left:2%;transform:rotate(-9deg) translateX(-40px);animation-delay:.05s;}
+  .sheet.s2{top:0;left:38%;transform:rotate(4deg) translateY(-40px);animation-delay:.2s;}
+  .sheet.s3{top:34%;left:0;transform:rotate(6deg) translateX(-50px);animation-delay:.35s;}
+  .sheet.s4{top:40%;left:40%;transform:rotate(-5deg) translateY(30px);animation-delay:.5s;}
+  .sheet.s5{top:66%;left:6%;transform:rotate(3deg) translateX(-30px);animation-delay:.65s;}
+  @keyframes settle{
+    to{opacity:1;transform:rotate(var(--r,0)) translate(0,0);}
+  }
+  .sheet.s1{--r:-9deg;} .sheet.s2{--r:4deg;} .sheet.s3{--r:6deg;} .sheet.s4{--r:-5deg;} .sheet.s5{--r:3deg;}
+  .ledger-book{
+    position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:190px;height:250px;background:var(--forest-deep);
+    border:1px solid #2c6a52;border-radius:2px;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    opacity:0;animation:bookIn .7s ease forwards;animation-delay:1.05s;
+  }
+  @keyframes bookIn{to{opacity:1;}}
+  .ledger-book .seal{
+    width:56px;height:56px;border-radius:50%;border:2px solid var(--brass-light);
+    display:flex;align-items:center;justify-content:center;color:var(--brass-light);
+    font-size:22px;
+  }
+  .ledger-book .name{
+    font-family:'Fraunces',serif;font-weight:600;letter-spacing:.02em;color:var(--on-ink);font-size:17px;
+  }
+  .ledger-book .tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--on-ink-mute);letter-spacing:.08em;text-transform:uppercase;}
+  @media (prefers-reduced-motion:reduce){
+    .sheet,.ledger-book{animation:none !important;opacity:1 !important;}
+  }
+
+  /* ---------- capabilities ---------- */
+  .cap-head{max-width:640px;margin-bottom:44px;}
+  .cap-head .eyebrow{color:var(--forest);}
+  .cap-head h2{font-size:clamp(28px,3.4vw,38px);margin:16px 0 14px;}
+  .cap-head p{color:var(--on-paper-mute);font-size:16.5px;}
+  .ledger-table{border-top:1px solid var(--paper-line);}
+  .ledger-row{
+    display:grid;grid-template-columns:52px 1fr 1.3fr;gap:20px;
+    padding:20px 0;border-bottom:1px solid var(--paper-line);align-items:baseline;
+  }
+  .ledger-row .no{font-family:'IBM Plex Mono',monospace;color:var(--forest);font-size:13px;}
+  .ledger-row .item{font-family:'Fraunces',serif;font-weight:600;font-size:18px;}
+  .ledger-row .note{color:var(--on-paper-mute);font-size:14.5px;}
+
+  /* ---------- who for ---------- */
+  .band-deep{background:var(--paper-deep);}
+  .whofor .wrap{display:grid;grid-template-columns:0.9fr 1.1fr;gap:56px;align-items:center;}
+  .whofor h2{font-size:clamp(26px,3vw,34px);margin-bottom:16px;}
+  .whofor p{color:var(--on-paper-mute);}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.02em;
+    padding:9px 14px;border:1px solid var(--paper-line);border-radius:20px;
+    background:var(--paper);color:var(--on-paper);
+  }
+  .rule-note{
+    margin-top:28px;padding-left:16px;border-left:2px solid var(--forest);
+    font-size:14.5px;color:var(--on-paper-mute);max-width:44ch;
+  }
+
+  /* ---------- pricing ---------- */
+  .pricing-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;margin-bottom:40px;}
+  .toggle{
+    display:inline-flex;border:1px solid var(--paper-line);border-radius:24px;padding:4px;background:var(--paper);
+  }
+  .toggle button{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.03em;
+    border:0;background:transparent;padding:8px 16px;border-radius:20px;cursor:pointer;color:var(--on-paper-mute);
+  }
+  .toggle button.active{background:var(--forest);color:var(--on-ink);}
+  .plans{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--paper-line);}
+  .plan{padding:26px 20px;border-left:1px solid var(--paper-line);position:relative;}
+  .plan:first-child{border-left:0;}
+  .plan.feat{background:var(--ink);color:var(--on-ink);}
+  .plan .pname{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin-bottom:14px;}
+  .plan .price{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;}
+  .plan .price sup{font-size:13px;font-weight:400;opacity:.75;}
+  .plan .per{font-size:11.5px;color:var(--on-paper-mute);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+  .plan.feat .per{color:var(--on-ink-mute);}
+  .plan .desc{font-size:13px;color:var(--on-paper-mute);margin-top:16px;min-height:34px;}
+  .plan.feat .desc{color:var(--on-ink-mute);}
+  .founding-banner{
+    margin-top:28px;border:1px solid var(--brass);background:var(--ink);color:var(--on-ink);
+    padding:26px 28px;border-radius:2px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;
+  }
+  .founding-banner h3{font-size:20px;color:var(--brass-light);margin-bottom:8px;}
+  .founding-banner p{font-size:14px;color:var(--on-ink-mute);max-width:56ch;}
+  .founding-banner .fnums{display:flex;gap:26px;font-family:'IBM Plex Mono',monospace;}
+  .founding-banner .fnums div{text-align:center;}
+  .founding-banner .fnums .v{font-size:19px;color:var(--on-ink);}
+  .founding-banner .fnums .k{font-size:10px;color:var(--on-ink-mute);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
+  .pricing-foot{margin-top:22px;font-size:13.5px;color:var(--on-paper-mute);}
+
+  /* ---------- onboarding/migration ---------- */
+  .band-ink{background:var(--ink);color:var(--on-ink);}
+  .band-ink .eyebrow{color:var(--brass-light);}
+  .band-ink h2{color:var(--on-ink);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ink-border);margin-top:40px;}
+  .two .cell{background:var(--ink);padding:34px;}
+  .two .cell .kicker{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-light);}
+  .two .cell h3{font-size:24px;margin:14px 0 8px;}
+  .two .cell .price-note{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--on-ink-mute);margin-bottom:16px;}
+  .two .cell p{color:var(--on-ink-mute);font-size:15px;margin-bottom:22px;}
+
+  /* ---------- process ---------- */
+  .process-list{border-top:1px solid var(--paper-line);margin-top:40px;}
+  .p-step{display:grid;grid-template-columns:70px 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--paper-line);}
+  .p-step .num{font-family:'Fraunces',serif;font-size:30px;color:var(--paper-line);font-weight:600;}
+  .p-step h4{font-size:19px;margin-bottom:6px;}
+  .p-step p{color:var(--on-paper-mute);font-size:14.5px;max-width:64ch;}
+
+  /* ---------- faq ---------- */
+  .faq-item{border-bottom:1px solid var(--ink-border);}
+  .faq-q{
+    width:100%;text-align:left;background:none;border:0;color:var(--on-ink);
+    font-family:'Fraunces',serif;font-size:17.5px;font-weight:500;
+    padding:22px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;
+  }
+  .faq-q .ind{font-family:'IBM Plex Mono',monospace;color:var(--brass-light);font-size:18px;flex:none;transition:transform .25s ease;}
+  .faq-item.open .ind{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+  .faq-a p{color:var(--on-ink-mute);font-size:14.5px;padding-bottom:22px;max-width:64ch;}
+
+  /* ---------- final cta ---------- */
+  .final-cta{background:var(--forest-deep);color:var(--on-ink);text-align:center;padding:110px 0;}
+  .final-cta h2{font-size:clamp(30px,4.4vw,48px);max-width:16ch;margin:0 auto 22px;}
+  .final-cta p{color:var(--on-ink-mute);max-width:50ch;margin:0 auto 34px;font-size:16px;}
+  .final-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  footer{background:var(--ink);color:var(--on-ink-mute);padding:36px 0;font-size:13px;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:1fr;}
+    .ledger-art{height:340px;order:-1;}
+    .whofor .wrap{grid-template-columns:1fr;}
+    .plans{grid-template-columns:1fr 1fr;}
+    .plan{border-left:0;border-top:1px solid var(--paper-line);}
+    .plan:nth-child(odd){border-right:1px solid var(--paper-line);}
+    .two{grid-template-columns:1fr;}
+    .founding-banner{grid-template-columns:1fr;}
+    .founding-banner .fnums{flex-wrap:wrap;}
+    .navlinks{display:none;}
+    .navtoggle{display:block;}
+  }
+  @media (max-width:520px){
+    .plans{grid-template-columns:1fr;}
+    .plan{border:0 !important;border-top:1px solid var(--paper-line) !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#top"><span class="dot"></span>Packs</a>
+    <ul class="navlinks">
+      <li><a href="#platform">Platform</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#onboarding">Onboarding</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="navcta" href="#pricing">Request a demo</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">CRM · ERP · Business management — one platform</span>
+      <h1>Every ledger,<br><em>one system.</em></h1>
+      <p class="lead">Packs brings customers, sales, billing, inventory, purchases and your team onto one connected platform — so you can retire the spreadsheets and disconnected tools running your business today.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-brass" href="#pricing">See pricing</a>
+        <a class="btn btn-ghost-ink" href="#onboarding">Talk to us about onboarding</a>
+      </div>
+      <div class="founding-pill">
+        <div class="stamp">01/<br>1000</div>
+        <div class="txt"><b>Founding Business Programme</b> — ₹1,200/month for your first 3 months, limited to the first 1,000 activated businesses. Renews at ₹1,500/month after.</div>
+      </div>
+    </div>
+    <div class="ledger-art">
+      <div class="sheet s1"><span class="lbl">Customers</span>Leads · pipeline<div class="rule"></div>Follow-ups</div>
+      <div class="sheet s2"><span class="lbl">Inventory</span>Stock · purchase<div class="rule"></div>Suppliers</div>
+      <div class="sheet s3"><span class="lbl">Invoices</span>Quotes · billing<div class="rule"></div>Balances</div>
+      <div class="sheet s4"><span class="lbl">Team</span>Roles · tasks<div class="rule"></div>Workflows</div>
+      <div class="sheet s5"><span class="lbl">Reports</span>Dashboards<div class="rule"></div>Automation</div>
+      <div class="ledger-book">
+        <div class="seal">✓</div>
+        <div class="name">PACKS</div>
+        <div class="tag">one connected system</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="platform">
+  <div class="wrap">
+    <div class="cap-head">
+      <span class="eyebrow">Platform overview</span>
+      <h2>One organised operating platform, not eleven separate tools.</h2>
+      <p>Packs is designed for small and growing businesses across services, distribution, retail and beyond — configured around how your business actually runs, not forced into one rigid template.</p>
+    </div>
+    <div class="ledger-table">
+      <div class="ledger-row"><span class="no">01</span><span class="item">CRM &amp; lead management</span><span class="note">Track every enquiry from first contact to close.</span></div>
+      <div class="ledger-row"><span class="no">02</span><span class="item">Sales pipeline</span><span class="note">See every deal's stage without chasing updates.</span></div>
+      <div class="ledger-row"><span class="no">03</span><span class="item">Quotations &amp; invoicing</span><span class="note">Send quotes and invoices from the same record as the deal.</span></div>
+      <div class="ledger-row"><span class="no">04</span><span class="item">Payments &amp; outstanding balances</span><span class="note">Know exactly who owes what, and since when.</span></div>
+      <div class="ledger-row"><span class="no">05</span><span class="item">Products &amp; services</span><span class="note">One catalogue feeding quotes, invoices and stock.</span></div>
+      <div class="ledger-row"><span class="no">06</span><span class="item">Inventory &amp; purchases</span><span class="note">Stock levels and purchase orders, kept in sync.</span></div>
+      <div class="ledger-row"><span class="no">07</span><span class="item">Suppliers &amp; vendors</span><span class="note">Manage the other side of every purchase.</span></div>
+      <div class="ledger-row"><span class="no">08</span><span class="item">Employees &amp; teams</span><span class="note">Assign work and track who owns what.</span></div>
+      <div class="ledger-row"><span class="no">09</span><span class="item">Tasks &amp; workflows</span><span class="note">Turn repeatable processes into repeatable steps.</span></div>
+      <div class="ledger-row"><span class="no">10</span><span class="item">Reports &amp; dashboards</span><span class="note">Read the state of the business in one glance.</span></div>
+      <div class="ledger-row"><span class="no">11</span><span class="item">Role-based access</span><span class="note">Everyone sees what their role needs — no more, no less.</span></div>
+      <div class="ledger-row"><span class="no">12</span><span class="item">Process automation</span><span class="note">Let Packs handle the steps that don't need a human.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band-deep whofor">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" style="color:var(--forest)">Who Packs is built for</span>
+      <h2>If your business runs on more than one spreadsheet, it's built for you.</h2>
+      <p>Packs supports small and growing organisations across a wide range of operationally active sectors — and is configured around your real processes, not a one-size-fits-all setup.</p>
+      <div class="rule-note">Capabilities that aren't yet built, tested or commercially supported are never advertised as available. What you see here is what you get.</div>
+    </div>
+    <div class="chips">
+      <span class="chip">Services</span>
+      <span class="chip">Distribution</span>
+      <span class="chip">Retail</span>
+      <span class="chip">Consulting</span>
+      <span class="chip">Agencies</span>
+      <span class="chip">Manufacturing</span>
+      <span class="chip">Education</span>
+      <span class="chip">Property management</span>
+      <span class="chip">+ other operationally active businesses</span>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="pricing-head">
+      <div class="cap-head" style="margin-bottom:0;">
+        <span class="eyebrow" style="color:var(--forest)">Pricing</span>
+        <h2>Software pricing is published. Services are assessed.</h2>
+        <p>The subscription price is fixed and transparent. Onboarding, migration, custom development and integrations vary by client, so they're quoted individually after a short assessment.</p>
+      </div>
+      <div class="toggle" id="periodToggle">
+        <button data-period="m" class="active">Monthly</button>
+        <button data-period="h">6 Months</button>
+        <button data-period="y">Annual</button>
+      </div>
+    </div>
+
+    <div class="plans" id="plans">
+      <div class="plan">
+        <div class="pname">Essential</div>
+        <div class="price"><span class="cur">₹</span><span class="amt">1,500</span></div>
+        <div class="per" data-per="m">per month</div>
+        <div class="desc">For a single team getting off spreadsheets.</div>
+      </div>
+      <div class="plan">
+        <div class="pname">Professional</div>
+        <div class="price"><span class="cur">₹</span><span class="amt">3,000</span></div>
+        <div class="per" data-per="m">per month</div>
+        <div class="desc">More users, more modules, more automation.</div>
+      </div>
+      <div class="plan feat">
+        <div class="pname">Business</div>
+        <div class="price"><span class="cur">₹</span><span class="amt">6,000</span></div>
+        <div class="per" data-per="m">per month</div>
+        <div class="desc">Multi-department operations in one place.</div>
+      </div>
+      <div class="plan">
+        <div class="pname">Business Plus</div>
+        <div class="price"><span class="cur">₹</span><span class="amt">12,000</span></div>
+        <div class="per" data-per="m">per month</div>
+        <div class="desc">Higher volume, deeper reporting, more control.</div>
+      </div>
+      <div class="plan">
+        <div class="pname">Enterprise</div>
+        <div class="price">Custom</div>
+        <div class="per">talk to us</div>
+        <div class="desc">Scoped around your scale and requirements.</div>
+      </div>
+    </div>
+
+    <div class="founding-banner">
+      <div>
+        <h3>Founding Business Programme</h3>
+        <p>Limited to the first 1,000 activated businesses on the Essential plan. Includes founder pricing, priority support, early feature access, roadmap participation and a founder badge.</p>
+      </div>
+      <div class="fnums">
+        <div><div class="v">₹1,200</div><div class="k">Monthly · 3mo</div></div>
+        <div><div class="v">₹6,900</div><div class="k">6-month plan</div></div>
+        <div><div class="v">₹12,900</div><div class="k">Annual plan</div></div>
+      </div>
+    </div>
+
+    <p class="pricing-foot">Six-month and annual founder plans keep their rate for the full term, then renew at standard pricing. Every quotation states clearly whether GST is included or added separately.</p>
+  </div>
+</section>
+
+<section class="band-ink" id="onboarding">
+  <div class="wrap">
+    <span class="eyebrow">Getting started</span>
+    <h2 style="font-size:clamp(26px,3.2vw,34px);margin-top:16px;">Two things every client asks about first.</h2>
+    <div class="two">
+      <div class="cell">
+        <span class="kicker">Onboarding</span>
+        <h3>Tailored to your business</h3>
+        <div class="price-note">Priced after assessment — no fixed chart</div>
+        <p>Pricing depends on your users, departments, modules, workflows and training needs. Simple self-service onboarding may be included with your plan; assisted onboarding and full implementation are scoped and quoted after a short review.</p>
+        <a class="btn btn-forest" href="#faq">Request an onboarding assessment</a>
+      </div>
+      <div class="cell">
+        <span class="kicker">Migration</span>
+        <h3>Priced after data review</h3>
+        <div class="price-note">Simple imports may be complimentary</div>
+        <p>Cost depends on your source system, record volume, data quality, field mapping and validation needs. Clean CSV and XLSX files are usually straightforward; legacy or complex systems are assessed before anything is quoted.</p>
+        <a class="btn btn-forest" href="#faq">Request a migration assessment</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="cap-head">
+      <span class="eyebrow" style="color:var(--forest)">Our process</span>
+      <h2>Five steps, in this order, every time.</h2>
+      <p>The sequence protects both sides: you always know what's confirmed before it's built, and what's quoted before it's spent.</p>
+    </div>
+    <div class="process-list">
+      <div class="p-step"><div class="num">1</div><div><h4>Business review</h4><p>We understand your business, processes, users and goals before proposing anything.</p></div></div>
+      <div class="p-step"><div class="num">2</div><div><h4>Scope &amp; quotation</h4><p>We define the setup and migration work required, and put a commercial quotation in front of you.</p></div></div>
+      <div class="p-step"><div class="num">3</div><div><h4>Configuration &amp; migration</h4><p>We configure Packs to your processes and securely transfer the data you've approved.</p></div></div>
+      <div class="p-step"><div class="num">4</div><div><h4>Training &amp; testing</h4><p>Your team is trained and the system is tested end-to-end before anything goes live.</p></div></div>
+      <div class="p-step"><div class="num">5</div><div><h4>Go-live &amp; support</h4><p>We support your launch and resolve agreed implementation issues as they come up.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band-ink" id="faq">
+  <div class="wrap">
+    <span class="eyebrow">Frequently asked</span>
+    <h2 style="font-size:clamp(26px,3.2vw,34px);margin:16px 0 30px;">Straight answers, no fine print later.</h2>
+    <div id="faqList">
+      <div class="faq-item">
+        <button class="faq-q"><span>Is onboarding included in the subscription?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Self-service onboarding may be included with your plan. Assisted onboarding and advanced implementation are quoted separately once your setup is assessed.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Is migration included?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Simple imports may be complimentary. Standard, advanced and legacy migrations are reviewed and quoted individually.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Why is there no fixed onboarding price?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Business structures, user counts, workflows, departments and training needs vary too much from client to client for a single price to be fair to anyone.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Why is there no fixed migration price?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Cost depends on your source system, data quality, record volume, custom fields and how much validation the data needs.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Can Packs migrate spreadsheet data?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Yes — clean CSV and XLSX files are usually easier to import than unsupported legacy systems.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Can Packs clean our data?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Data-cleaning services may be available and are quoted separately from the subscription.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Who verifies migrated data?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>You do — migrated data is reviewed and approved by your team before final acceptance.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Can the scope change after implementation begins?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Yes, through formal change control — additional work is assessed, quoted and approved before it proceeds.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>What happens after the first three months on the Founding Programme?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Monthly founding subscriptions renew at the standard rate from the fourth paid month. Six-month and annual founder plans keep their discounted rate for the full term.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Are taxes included?</span><span class="ind">+</span></button>
+        <div class="faq-a"><p>Every quotation clearly states whether GST is included or added separately.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap">
+    <h2>Bring every ledger into one system.</h2>
+    <p>Join the Founding Business Programme before the first 1,000 spots are gone, or talk to us about what onboarding and migration would look like for you.</p>
+    <div class="final-btns">
+      <a class="btn btn-brass" href="#pricing">Start with the Founding Programme</a>
+      <a class="btn btn-ghost-ink" href="#onboarding">Request an assessment</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Packs. A connected CRM, ERP &amp; business management platform.</span>
+    <span>Onboarding, migration, custom development and integrations are quoted separately.</span>
+  </div>
+</footer>
+
+<script>
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', ()=>{
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(o=>{
+        if(o!==item){ o.classList.remove('open'); o.querySelector('.faq-a').style.maxHeight = null; }
+      });
+      if(isOpen){
+        item.classList.remove('open');
+        a.style.maxHeight = null;
+      } else {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // Pricing period toggle
+  const prices = {
+    m: { Essential:'1,500', Professional:'3,000', Business:'6,000', 'Business Plus':'12,000' },
+    h: { Essential:'8,100', Professional:'16,200', Business:'32,400', 'Business Plus':'64,800' },
+    y: { Essential:'14,400', Professional:'28,800', Business:'57,600', 'Business Plus':'115,200' }
+  };
+  const perLabel = { m:'per month', h:'per 6 months', y:'per year' };
+  const toggleBtns = document.querySelectorAll('#periodToggle button');
+  toggleBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      toggleBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const period = btn.dataset.period;
+      document.querySelectorAll('#plans .plan').forEach(plan=>{
+        const name = plan.querySelector('.pname').textContent.trim();
+        if(prices[period][name]){
+          plan.querySelector('.amt').textContent = prices[period][name];
+          plan.querySelector('.per').textContent = perLabel[period];
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
